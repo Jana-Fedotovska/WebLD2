@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="lv">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Recipe Planner</title>
+  </head>
+  <body>
+    <h1>Recipe Planner</h1>
+    <nav>
+      <a href="{% url 'home' %}">Receptes</a>
+      <a href="{% url 'products' %}">Produkti</a>
+    </nav>
+    <p>Vairākas receptes – viens iepirkumu saraksts!</p>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <label>Receptes nosaukums:</label>
+      <input type="text" name="recipe" required />
+
+      <h3>Sastāvdaļas</h3>
+
+      <div id="ingredients">
+        <div class="ingredient">
+          <input type="text" name="product" placeholder="Produkts" required />
+
+          <input
+            type="number"
+            name="amount"
+            placeholder="Daudzums"
+            min="0.01"
+            step="any"
+            required
+          />
+
+          <select name="unit">
+            <option value="g">g</option>
+            <option value="kg">kg</option>
+            <option value="ml">ml</option>
+            <option value="l">l</option>
+            <option value="gab">gab.</option>
+            <option value="tejk">tējk.</option>
+            <option value="edk">ēdk.</option>
+          </select>
+        </div>
+      </div>
+
+      <br />
+
+      <button type="button" onclick="addIngredient()">
+        + Pievienot sastāvdaļu
+      </button>
+
+      <br /><br />
+
+      <button type="submit">Pievienot recepti</button>
+    </form>
+
+    <script>
+      function addIngredient() {
+        const container = document.getElementById("ingredients");
+        const row = container.children[0].cloneNode(true);
+
+        row.querySelectorAll("input").forEach((input) => {
+          input.value = "";
+        });
+
+        row.querySelector("select").selectedIndex = 0;
+
+        container.appendChild(row);
+      }
+    </script>
+  </body>
+</html>

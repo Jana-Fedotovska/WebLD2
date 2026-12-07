@@ -1,0 +1,30 @@
+
+<table border="1">
+    <tr>
+        <th>Produkts</th>
+        <th>Mērvienība</th>
+        <th>Darbības</th>
+    </tr>
+
+    {% for product in products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.unit }}</td>
+            <td>
+                <form method="POST"
+                      action="{% url 'delete_product' product.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            onclick="return confirm('Dzēst produktu?')">
+                        Dzēst
+                    </button>
+                </form>
+            </td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="3">Nav produktu</td>
+        </tr>
+    {% endfor %}
+</table>
