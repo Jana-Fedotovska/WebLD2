@@ -1,30 +1,81 @@
+<!doctype html>
+<html lang="lv">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Produkti</title>
+  </head>
+  <body>
+    <h1>Recipe Planner</h1>
 
-<table border="1">
-    <tr>
+    <nav>
+      <a href="{% url 'home' %}">Receptes</a>
+      <a href="{% url 'products' %}">Produkti</a>
+    </nav>
+
+    <hr />
+
+    <h2>Pievienot produktu</h2>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <label>Produkta nosaukums:</label>
+
+      <input
+        type="text"
+        name="name"
+        placeholder="Piemēram, Piens"
+        maxlength="100"
+        required
+      />
+
+      <br /><br />
+
+      <label>Mērvienība:</label>
+
+      <select name="unit">
+        <option value="g">Grami</option>
+        <option value="ml">Mililitri</option>
+        <option value="gab">Gabali</option>
+      </select>
+
+      <button type="submit">Saglabāt produktu</button>
+    </form>
+
+    {% if error %}
+    <p style="color: red">{{ error }}</p>
+    {% endif %}
+
+    <hr />
+
+    <h2>Produktu katalogs</h2>
+
+    <table border="1">
+      <tr>
         <th>Produkts</th>
         <th>Mērvienība</th>
         <th>Darbības</th>
-    </tr>
+      </tr>
 
-    {% for product in products %}
-        <tr>
-            <td>{{ product.name }}</td>
-            <td>{{ product.unit }}</td>
-            <td>
-                <form method="POST"
-                      action="{% url 'delete_product' product.id %}">
-                    {% csrf_token %}
+      {% for product in products %}
+      <tr>
+        <td>{{ product.name }}</td>
+        <td>{{ product.unit }}</td>
+        <td>
+          <form method="POST" action="{% url 'delete_product' product.id %}">
+            {% csrf_token %}
 
-                    <button type="submit"
-                            onclick="return confirm('Dzēst produktu?')">
-                        Dzēst
-                    </button>
-                </form>
-            </td>
-        </tr>
-    {% empty %}
-        <tr>
-            <td colspan="3">Nav produktu</td>
-        </tr>
-    {% endfor %}
-</table>
+            <button type="submit" onclick="return confirm('Dzēst produktu?');">
+              Dzēst
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3">Nav produktu</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </body>
+</html>

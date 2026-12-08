@@ -1,23 +1,16 @@
 from django.shortcuts import render, redirect
-from .models import Product
+from .models import Product, Recipe, Ingredient
 
 def home(request):
 
-    if request.method == "POST":
-        recipe = request.POST.get("recipe")
+    all_products = Product.objects.all().order_by("name")
+    all_recipes = Recipe.objects.all()
 
-        products = request.POST.getlist("product")
-        amounts = request.POST.getlist("amount")
-        units = request.POST.getlist("unit")
-
-        print(recipe)
-        print(products)
-        print(amounts)
-        print(units)
-
-    return render(request, "index.html")
-
-
+    return render(request, "index.html", {
+        "products": all_products,
+        "recipes": all_recipes
+    })
+    
 def products(request):
 
     error = ""

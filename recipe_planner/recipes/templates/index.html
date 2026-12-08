@@ -1,74 +1,106 @@
-<!doctype html>
+{% load static %}
+<!DOCTYPE html>
 <html lang="lv">
-  <head>
-    <meta charset="UTF-8" />
+<head>
+    <meta charset="UTF-8">
     <title>Recipe Planner</title>
-  </head>
-  <body>
+</head>
+<body>
+
     <h1>Recipe Planner</h1>
+
     <nav>
-      <a href="{% url 'home' %}">Receptes</a>
-      <a href="{% url 'products' %}">Produkti</a>
+        <a href="{% url 'home' %}">Receptes</a>
+        <a href="{% url 'products' %}">Produkti</a>
     </nav>
-    <p>Vairākas receptes – viens iepirkumu saraksts!</p>
+
+    <hr>
+
+    <h2>Jauna recepte</h2>
 
     <form method="POST">
-      {% csrf_token %}
+        {% csrf_token %}
 
-      <label>Receptes nosaukums:</label>
-      <input type="text" name="recipe" required />
+        <label>Receptes nosaukums:</label>
+        <input type="text" name="recipe"
+               maxlength="100" required>
 
-      <h3>Sastāvdaļas</h3>
+        <h3>Sastāvdaļas</h3>
 
-      <div id="ingredients">
-        <div class="ingredient">
-          <input type="text" name="product" placeholder="Produkts" required />
+        <div id="ingredients">
 
-          <input
-            type="number"
-            name="amount"
-            placeholder="Daudzums"
-            min="0.01"
-            step="any"
-            required
-          />
+            <div class="ingredient">
 
-          <select name="unit">
-            <option value="g">g</option>
-            <option value="kg">kg</option>
-            <option value="ml">ml</option>
-            <option value="l">l</option>
-            <option value="gab">gab.</option>
-            <option value="tejk">tējk.</option>
-            <option value="edk">ēdk.</option>
-          </select>
+                <select name="product"
+                        onchange="updateUnit(this)" required>
+
+                    <option value="">Izvēlies produktu</option>
+
+                    {% for product in products %}
+                        <option value="{{ product.id }}"
+                                data-unit="{{ product.unit }}">
+                            {{ product.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <input type="number" name="amount"
+                       placeholder="Daudzums"
+                       min="0.01"
+                       max="99999999.99"
+                       step="0.01" required>
+
+                <span class="unit">-</span>
+
+                <button type="button"
+                        onclick="removeIngredient(this)">
+                    X
+                </button>
+
+            </div>
+
         </div>
-      </div>
 
-      <br />
+        <br>
 
-      <button type="button" onclick="addIngredient()">
-        + Pievienot sastāvdaļu
-      </button>
+        <button type="button" onclick="addIngredient()">
+            + Pievienot sastāvdaļu
+        </button>
 
-      <br /><br />
+        <br><br>
 
-      <button type="submit">Pievienot recepti</button>
+        <button type="submit">Saglabāt recepti</button>
+
     </form>
 
-    <script>
-      function addIngredient() {
-        const container = document.getElementById("ingredients");
-        const row = container.children[0].cloneNode(true);
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
 
-        row.querySelectorAll("input").forEach((input) => {
-          input.value = "";
-        });
+    <hr>
 
-        row.querySelector("select").selectedIndex = 0;
+    <h2>Saglabātās receptes</h2>
 
-        container.appendChild(row);
-      }
-    </script>
-  </body>
+    {% for recipe in recipes %}
+
+        <h3>{{ recipe.name }}</h3>
+
+        <ul>
+            {% for ingredient in recipe.ingredient_set.all %}
+                <li>
+                    {{ ingredient.product.name }}
+                    - {{ ingredient.amount }}
+                    {{ ingredient.product.unit }}
+                </li>
+            {% endfor %}
+        </ul>
+
+    {% empty %}
+        <p>Vēl nav saglabātu recepšu.</p>
+    {% endfor %}
+
+   <script src="{% static '/static/js/recipes.js' %}"></script>
+
+</body>
 </html>
