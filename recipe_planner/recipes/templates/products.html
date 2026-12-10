@@ -1,19 +1,8 @@
-<!doctype html>
-<html lang="lv">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Produkti</title>
-  </head>
-  <body>
-    <h1>Recipe Planner</h1>
+{% extends "base.html" %}
 
-    <nav>
-      <a href="{% url 'home' %}">Receptes</a>
-      <a href="{% url 'products' %}">Produkti</a>
-    </nav>
+{% block title %}Produkti{% endblock %}
 
-    <hr />
-
+{% block content %}
     <h2>Pievienot produktu</h2>
 
     <form method="POST">
@@ -50,7 +39,7 @@
 
     <h2>Produktu katalogs</h2>
 
-    <table border="1">
+    <table>
       <tr>
         <th>Produkts</th>
         <th>Mērvienība</th>
@@ -77,5 +66,4 @@
       </tr>
       {% endfor %}
     </table>
-  </body>
-</html>
+{% endblock %}

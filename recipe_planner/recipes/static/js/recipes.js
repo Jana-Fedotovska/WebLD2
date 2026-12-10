@@ -1,13 +1,13 @@
 
+console.log("JavaScript ielādēts!");
+
 function updateUnit(select) {
     const row = select.closest(".ingredient");
-
     const option = select.options[select.selectedIndex];
 
     row.querySelector(".unit").textContent =
         option.dataset.unit || "-";
 }
-
 
 function addIngredient() {
     const container = document.getElementById("ingredients");
@@ -19,7 +19,6 @@ function addIngredient() {
 
     container.appendChild(row);
 }
-
 
 function removeIngredient(button) {
     const container = document.getElementById("ingredients");

@@ -1,106 +1,111 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="lv">
-<head>
-    <meta charset="UTF-8">
-    <title>Recipe Planner</title>
-</head>
-<body>
 
-    <h1>Recipe Planner</h1>
+{% block title %}Receptes{% endblock %}
 
-    <nav>
-        <a href="{% url 'home' %}">Receptes</a>
-        <a href="{% url 'products' %}">Produkti</a>
-    </nav>
-
-    <hr>
+{% block content %}
 
     <h2>Jauna recepte</h2>
 
     <form method="POST">
-        {% csrf_token %}
+      {% csrf_token %}
 
-        <label>Receptes nosaukums:</label>
-        <input type="text" name="recipe"
-               maxlength="100" required>
+      <label>Receptes nosaukums:</label>
+      <input type="text" name="recipe" maxlength="100" required />
 
-        <h3>Sastāvdaļas</h3>
+      <h3>Sastāvdaļas</h3>
 
-        <div id="ingredients">
+      <div id="ingredients">
+        <div class="ingredient">
+          <select name="product" onchange="updateUnit(this)" required>
+            <option value="">Izvēlies produktu</option>
 
-            <div class="ingredient">
+            {% for product in products %}
+            <option value="{{ product.id }}" data-unit="{{ product.unit }}">
+              {{ product.name }}
+            </option>
+            {% endfor %}
+          </select>
 
-                <select name="product"
-                        onchange="updateUnit(this)" required>
+          <input
+            type="number"
+            name="amount"
+            placeholder="Daudzums"
+            min="0.01"
+            max="99999999.99"
+            step="0.01"
+            required
+          />
 
-                    <option value="">Izvēlies produktu</option>
+          <button type="button" class="btn-delete" onclick="removeIngredient(this)">X</button>
+        </div>
+      </div>
 
-                    {% for product in products %}
-                        <option value="{{ product.id }}"
-                                data-unit="{{ product.unit }}">
-                            {{ product.name }}
-                        </option>
+      <br />
+
+      <button type="button" onclick="addIngredient()">
+        + Pievienot sastāvdaļu
+      </button>
+
+      <br /><br />
+
+      <button type="submit">Saglabāt recepti</button>
+    </form>
+
+    {% if error %}
+    <p class="error-message" style="color: red">{{ error }}</p>
+    {% endif %}
+
+    <hr />
+
+
+<h2>Saglabātās receptes</h2>
+
+<div class="recipe-grid">
+
+    {% for recipe in recipes %}
+
+        <div class="recipe-card">
+
+            <h3>{{ recipe.name }}</h3>
+
+            <div class="recipe-card-content">
+
+                <ul>
+                    {% for ingredient in recipe.ingredient_set.all %}
+                        <li>
+                            {{ ingredient.product.name }}
+                            - {{ ingredient.amount|floatformat:"-2" }}
+                            {{ ingredient.product.unit }}
+                        </li>
                     {% endfor %}
+                </ul>
 
-                </select>
+                <form method="POST"
+                      action="{% url 'delete_recipe' recipe.id %}">
 
-                <input type="number" name="amount"
-                       placeholder="Daudzums"
-                       min="0.01"
-                       max="99999999.99"
-                       step="0.01" required>
+                    {% csrf_token %}
 
-                <span class="unit">-</span>
+                    <button type="submit"
+                            class="btn-delete"
+                            onclick="return confirm('Dzēst recepti?')">
+                        Dzēst recepti
+                    </button>
 
-                <button type="button"
-                        onclick="removeIngredient(this)">
-                    X
-                </button>
+                </form>
 
             </div>
 
         </div>
 
-        <br>
-
-        <button type="button" onclick="addIngredient()">
-            + Pievienot sastāvdaļu
-        </button>
-
-        <br><br>
-
-        <button type="submit">Saglabāt recepti</button>
-
-    </form>
-
-    {% if error %}
-        <p style="color: red;">{{ error }}</p>
-    {% endif %}
-
-    <hr>
-
-    <h2>Saglabātās receptes</h2>
-
-    {% for recipe in recipes %}
-
-        <h3>{{ recipe.name }}</h3>
-
-        <ul>
-            {% for ingredient in recipe.ingredient_set.all %}
-                <li>
-                    {{ ingredient.product.name }}
-                    - {{ ingredient.amount }}
-                    {{ ingredient.product.unit }}
-                </li>
-            {% endfor %}
-        </ul>
-
     {% empty %}
-        <p>Vēl nav saglabātu recepšu.</p>
+        <p >Vēl nav saglabātu recepšu.</p>
     {% endfor %}
 
-   <script src="{% static '/static/js/recipes.js' %}"></script>
+</div>
 
-</body>
-</html>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/recipes.js' %}"></script>
+{% endblock %}

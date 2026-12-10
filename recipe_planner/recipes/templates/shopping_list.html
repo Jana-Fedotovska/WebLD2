@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Iepirkumu saraksts{% endblock %}
+
+{% block content %}
+    <h2>Izvēlies receptes</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for recipe in recipes %}
+
+            <label>
+               <input type="checkbox"
+                        name="selected_recipes"
+                        value="{{ recipe.id }}"
+                        {% if recipe.id|stringformat:"s" in selected_recipes %}
+                        checked
+                        {% endif %}>
+
+                {{ recipe.name }}
+            </label>
+
+            <br>
+
+        {% empty %}
+            <p>Nav saglabātu recepšu.</p>
+        {% endfor %}
+
+        <br>
+
+        <button type="submit">
+            Ģenerēt iepirkumu sarakstu
+        </button>
+
+    </form>
+
+
+{% if shopping %}
+
+    <hr>
+
+    <h2>Iepirkumu saraksts</h2>
+
+    <p id="progressText">Iegādāti 0 produkti</p>
+
+    <progress id="shoppingProgress" value="0" max="100">
+    </progress>
+
+    <p id="completedMessage" hidden>
+        Visi produkti iegādāti!
+    </p>
+
+    <br><br>
+
+    <table class="shopping-table">
+        <tr>
+            <th>Nopirkts</th>
+            <th>Produkts</th>
+            <th>Daudzums</th>
+            <th>Mērvienība</th>
+        </tr>
+
+        {% for item in shopping %}
+            <tr>
+                <td>
+                    <input type="checkbox"
+                           class="shopping-checkbox"
+                           onchange="updateProgress()">
+                </td>
+
+                <td>{{ item.name }}</td>
+                <td>{{ item.amount|floatformat:"-2" }}</td>
+                <td>{{ item.unit }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+
+    <button type="button" onclick="resetShopping()">
+        Atiestatīt atzīmes
+    </button>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/shopping.js' %}"></script>
+{% endblock %}

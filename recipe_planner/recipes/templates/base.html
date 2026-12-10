@@ -1,0 +1,52 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Recipe Planner{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <header>
+        <h1>Recipe Planner</h1>
+
+        
+<nav>
+
+    <a href="{% url 'home' %}"
+       class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        Receptes
+    </a>
+
+    <a href="{% url 'products' %}"
+       class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
+        Produkti
+    </a>
+
+    <a href="{% url 'shopping_list' %}"
+       class="{% if request.resolver_match.url_name == 'shopping_list' %}active{% endif %}">
+        Iepirkumu saraksts
+    </a>
+
+</nav>
+
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+</html>
